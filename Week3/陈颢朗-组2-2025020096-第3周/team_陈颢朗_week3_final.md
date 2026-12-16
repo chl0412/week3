@@ -1,12 +1,10 @@
 # Week3 实验报告
 
-## 作业链接
-
-[个人 Week3 实验成果目录](https://github.com/chl0412/week3/tree/main/Week3/%E9%99%88%E9%A2%A2%E6%9C%97-%E7%BB%842-2025020096-%E7%AC%AC3%E5%91%A8)
+[组库个人目录](https://github.com/leimengzhao260-dotcom/BIUH-Group2-RTABMap/tree/main/Week3/%E9%99%88%E9%A2%A2%E6%9C%97-%E7%BB%842-2025020096-%E7%AC%AC3%E5%91%A8) · [个人仓库目录](https://github.com/chl0412/week3/tree/main/Week3/%E9%99%88%E9%A2%A2%E6%9C%97-%E7%BB%842-2025020096-%E7%AC%AC3%E5%91%A8)
 
 **陈颢朗　｜　组 2　｜　2025020096**
 
-[服务定义](../srv/AddTwoInts.srv) · [TF 树](../frames.pdf) · [四轮车模型](../urdf/week3.urdf.xacro) · [Gazebo 场景](../worlds/week3.world) · [运动录包](../bags/week3.bag)
+[服务定义](./srv/AddTwoInts.srv) · [TF 树](./frames.pdf) · [四轮车模型](./urdf/week3.urdf.xacro) · [Gazebo 场景](./worlds/week3.world) · [运动录包](./bags/week3.bag)
 
 ## 1. 本周任务
 
@@ -45,7 +43,7 @@ rospack find beginner_tutorials
 
 ### 2.2 任务 1　两整数求和服务
 
-[接口文件](../srv/AddTwoInts.srv) 的分隔线上方是请求，下方是响应。
+[接口文件](./srv/AddTwoInts.srv) 的分隔线上方是请求，下方是响应。
 
 ```text
 int64 a
@@ -54,9 +52,9 @@ int64 b
 int64 sum
 ```
 
-在 [package.xml](../package.xml) 中声明构建依赖 `message_generation` 和运行依赖 `message_runtime`，在 [CMakeLists.txt](../CMakeLists.txt) 中用 `add_service_files` 注册接口、`generate_messages` 生成类型，使用 `catkin_install_python` 安装节点。
+在 [package.xml](./package.xml) 中声明构建依赖 `message_generation` 和运行依赖 `message_runtime`，在 [CMakeLists.txt](./CMakeLists.txt) 中用 `add_service_files` 注册接口、`generate_messages` 生成类型，使用 `catkin_install_python` 安装节点。
 
-[服务端](../scripts/add_two_ints_server.py) 注册服务名 `/add_two_ints`，用 `rospy.spin()` 等待后续请求。[客户端](../scripts/add_two_ints_client.py) 读取两个整数，等待服务就绪后调用代理。双方使用相同的服务类型 `beginner_tutorials/AddTwoInts`。**客户端发出请求，服务端回调计算并返回 sum，客户端打印响应。**
+[服务端](./scripts/add_two_ints_server.py) 注册服务名 `/add_two_ints`，用 `rospy.spin()` 等待后续请求。[客户端](./scripts/add_two_ints_client.py) 读取两个整数，等待服务就绪后调用代理。双方使用相同的服务类型 `beginner_tutorials/AddTwoInts`。**客户端发出请求，服务端回调计算并返回 sum，客户端打印响应。**
 
 ```bash
 # 终端 A
@@ -76,7 +74,7 @@ rosrun beginner_tutorials add_two_ints_client.py -18 7
 | `9223372036854775807 1` | 两个参数各自合法，但和越界。服务端返回 `sum outside int64 range` |
 | 随后发送 `0 0` | 输出 `0 + 0 = 0`，无需重启服务端 |
 
-[服务端日志](../logs/service.txt) 还记录了两个 int64 边界值分别与 0 相加的结果。测试完成后用 Ctrl+C 停止服务端，保留 Master。
+[服务端日志](./logs/service.txt) 还记录了两个 int64 边界值分别与 0 相加的结果。测试完成后用 Ctrl+C 停止服务端，保留 Master。
 
 ### 2.3 任务 2　用一个 Turtlesim 构建三维 TF 树
 
@@ -90,9 +88,9 @@ rosrun beginner_tutorials pose_to_tf.py
 roslaunch beginner_tutorials sensors.launch
 ```
 
-[动态广播节点](../scripts/pose_to_tf.py) 订阅 `/turtle1/pose`。首帧只保存平面原点 `(x₀, y₀)`。后续平移为 `(x − x₀, y − y₀, 0)`，偏航直接采用当前 `θ`，四元数为 `(0, 0, sin(θ/2), cos(θ/2))`。每次回调都用 `rospy.Time.now()` 标记 `odom → base_link`。
+[动态广播节点](./scripts/pose_to_tf.py) 订阅 `/turtle1/pose`。首帧只保存平面原点 `(x₀, y₀)`。后续平移为 `(x − x₀, y − y₀, 0)`，偏航直接采用当前 `θ`，四元数为 `(0, 0, sin(θ/2), cos(θ/2))`。每次回调都用 `rospy.Time.now()` 标记 `odom → base_link`。
 
-[静态启动文件](../launch/sensors.launch) 使用四个 `tf2_ros/static_transform_publisher`。下表的平移以父系表示，四元数按 `(x, y, z, w)` 排列。
+[静态启动文件](./launch/sensors.launch) 使用四个 `tf2_ros/static_transform_publisher`。下表的平移以父系表示，四元数按 `(x, y, z, w)` 排列。
 
 | 父坐标系 | 子坐标系 | 平移 (x, y, z) / m | 四元数 | 方向 |
 | --- | --- | --- | --- | --- |
@@ -103,7 +101,7 @@ roslaunch beginner_tutorials sensors.launch
 
 雷达与 IMU 的位置是本次选定的安装值。按 [REP 103](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst#suffix-frames)，车体 X 向前、Y 向左、Z 向上，因此光学系的三轴依次对应安装系的 −Y、−Z、+X。`tf_echo` 显示的光学四元数为 (0.5, −0.5, 0.5, −0.5)，四个分量同时变号所表示的旋转相同。
 
-分别在起点和按下 ↑、←、↑ 并停车后查询以下变换。每次读取后用 Ctrl+C 结束查询。最后在可写目录运行 `view_frames.py`，生成 [frames.pdf](../frames.pdf)。
+分别在起点和按下 ↑、←、↑ 并停车后查询以下变换。每次读取后用 Ctrl+C 结束查询。最后在可写目录运行 `view_frames.py`，生成 [frames.pdf](./frames.pdf)。
 
 ```bash
 rosrun tf tf_echo odom base_link
@@ -119,7 +117,7 @@ rosrun tf2_tools view_frames.py
 
 保持同一棵 TF 树和小乌龟实例。在 RViz 中添加 TF 和 Axes，把 Axes 的 Reference Frame 设为 `camera_link`。先以 `odom` 为 Fixed Frame，按方向键 → 转向，再按 ← 转回。保持最终位姿，换成 `base_link` 观察。为避免名称重叠，画面只显示里程计、车体和相机安装系，完整分支见 TF 树。
 
-两组视角分别保存在 [odom.rviz](../rviz/odom.rviz) 和 [base_link.rviz](../rviz/base_link.rviz)。以下命令依次打开两种配置，关闭前一个窗口后再运行下一条。
+两组视角分别保存在 [odom.rviz](./rviz/odom.rviz) 和 [base_link.rviz](./rviz/base_link.rviz)。以下命令依次打开两种配置，关闭前一个窗口后再运行下一条。
 
 ```bash
 rosrun rviz rviz -d "$(rospack find beginner_tutorials)/rviz/odom.rviz"
@@ -128,7 +126,7 @@ rosrun rviz rviz -d "$(rospack find beginner_tutorials)/rviz/base_link.rviz"
 
 ### 2.5 任务 4　四轮车建模、录制与回放
 
-**场景与车模。** 停止前面的 RViz、Turtlesim、键盘和 TF 发布节点，保留独立的 `roscore`。从 `roslaunch gazebo_ros empty_world.launch gui:=false` 开始，在 (−0.50, ±0.85) 和 (2.80, −0.85) m 放入三个静态标志柱。通过 Gazebo 的 `world_sdf` 请求保存当前场景，去掉运行时状态并设置观察视角。关闭空世界后，[car.launch](../launch/car.launch) 将 [week3.world](../worlds/week3.world) 作为 `world_name` 传入，再加载 [Xacro 车模](../urdf/week3.urdf.xacro)。
+**场景与车模。** 停止前面的 RViz、Turtlesim、键盘和 TF 发布节点，保留独立的 `roscore`。从 `roslaunch gazebo_ros empty_world.launch gui:=false` 开始，在 (−0.50, ±0.85) 和 (2.80, −0.85) m 放入三个静态标志柱。通过 Gazebo 的 `world_sdf` 请求保存当前场景，去掉运行时状态并设置观察视角。关闭空世界后，[car.launch](./launch/car.launch) 将 [week3.world](./worlds/week3.world) 作为 `world_name` 传入，再加载 [Xacro 车模](./urdf/week3.urdf.xacro)。
 
 | 部件 | 几何与质量 | 物理设置 |
 | --- | --- | --- |
@@ -182,13 +180,19 @@ rostopic info /clock
 rostopic info /odom
 ```
 
-[回放配置](../rviz/replay.rviz) 使用 `odom` 作为 Fixed Frame，启用 TF 和订阅 `/odom` 的 Odometry。Keep 设为 300，位置和角度阈值分别为 0.17 m、0.22 rad。历史箭头按阈值抽取，数量小于原始消息数。[回放时钟记录](../logs/play_clock.txt) 显示 `/play_1796894791973586085` 发布 `/clock`。回放时由 `rosbag play --clock` 按录包时间生成时钟，无需另录 `/clock`。
+[回放配置](./rviz/replay.rviz) 使用 `odom` 作为 Fixed Frame，启用 TF 和订阅 `/odom` 的 Odometry。Keep 设为 300，位置和角度阈值分别为 0.17 m、0.22 rad。历史箭头按阈值抽取，数量小于原始消息数。[回放时钟记录](./logs/play_clock.txt) 显示 `/play_1796894791973586085` 发布 `/clock`。回放时由 `rosbag play --clock` 按录包时间生成时钟，无需另录 `/clock`。
 
-## 3. 结果展示与核对
+### 2.6 遇到的问题与处理
+
+- **工具缺失。** 初始工作空间找不到 `tf2_tools` 和 `teleop_twist_keyboard`。用现有 APT 源下载 `ros-noetic-tf2-tools` 和 `ros-noetic-teleop-twist-keyboard`，核对 SHA-256 后解包到用户目录。加载本地路径后，`rospack find` 可以定位两者。
+- **时间显示不同。** UTM 恢复后，Ubuntu 桌面显示 12 月 10 日。任务 2 和任务 3 使用虚拟机系统时间，截图保留该日期。Gazebo 从仿真零点计时，所以 `rosbag info` 将几十秒的时间解释成 1970 年初的时间。分析运动时使用相对秒数。
+- **仿真退出异常。** 录包写完并通过 `rosbag info` 检查后，关闭 Gazebo 时 `gzserver` 报异常，Master 仍留有已退出节点的登记。用 `ps` 确认服务端和客户端已结束，再在本次独立 Master 上运行 `rosnode cleanup`。启动回放前只剩 `/rosout` 和 RViz，`/odom` 无发布者。两次回放均运行至 `Done.`，未查明退出异常的根因。
+
+## 3. 结果展示
 
 ### 3.1 车体运动后，相机在哪里
 
-[运动前](../logs/tf_before.txt)与[运动后](../logs/tf_after.txt)的查询结果如下，平移单位为米，角度为弧度。
+[运动前](./logs/tf_before.txt)与[运动后](./logs/tf_after.txt)的查询结果如下，平移单位为米，角度为弧度。
 
 | 变换 | 起点平移 | 停车后平移 | 偏航变化 |
 | --- | --- | --- | --- |
@@ -196,7 +200,7 @@ rostopic info /odom
 | odom → camera_optical_frame | (0.200, 0, 0.300) | (1.062, 2.000, 0.300) | −1.571 → 0.445 |
 | base_link → camera_link | (0.200, 0, 0.300) | (0.200, 0, 0.300) | 0 → 0 |
 
-[TF 树](../frames.pdf) 中只有 `odom` 没有父系，其余五个坐标系均只有一个父系。从根到光学系依次经过 `odom → base_link → camera_link → camera_optical_frame`。雷达和 IMU 直接挂在车体下。图中动态边的平均频率约 62.7 Hz，静态边的时间戳为 0，不能把图中的 10000 当作传感器实际采样率。
+[TF 树](./frames.pdf) 中只有 `odom` 没有父系，其余五个坐标系均只有一个父系。从根到光学系依次经过 `odom → base_link → camera_link → camera_optical_frame`。雷达和 IMU 直接挂在车体下。图中动态边的平均频率约 62.7 Hz，静态边的时间戳为 0，不能把图中的 10000 当作传感器实际采样率。
 
 相机光学系与安装系共用原点。车体转向后，前方 0.20 m 在 odom 中的投影为 `(0.20 cos θ, 0.20 sin θ)`。代入停车时的 `θ = 2.016`，得到约 `(−0.086, 0.181)` m。加到车体位置后约为 `(1.062, 2.000, 0.300)` m，保留三位小数后与实测一致。**相机的里程计坐标随车转动，四组静态变换都没有改变。**
 
@@ -204,27 +208,27 @@ rostopic info /odom
 
 **图 1　Fixed Frame = odom。** 左下方是里程计原点，右侧是车体与相机。车体从原点移出后，车体和相机的轴一起转动。原地右转时，车体偏航曾从 2.016 rad 回到约 0，车体平移仍为 (1.148, 1.819, 0) m。
 
-![RViz 中以 odom 为固定系，Axes 的参考系为 camera_link](../images/01_odom.png)
+![RViz 中以 odom 为固定系，Axes 的参考系为 camera_link](./imgs/01_odom.png)
 
 **图 2　Fixed Frame = base_link。** 将视角拉近，车体系位于观察基准处。红、绿、蓝分别表示 X、Y、Z；相机在车体前上方，两组轴平行。改变观察基准只改变了 RViz 表达位姿所用的坐标系，`base_link → camera_link` 仍由同一个静态节点发布。
 
-![RViz 中以 base_link 为固定系，能辨认车体和相机安装轴](../images/02_base_link.png)
+![RViz 中以 base_link 为固定系，能辨认车体和相机安装轴](./imgs/02_base_link.png)
 
 ### 3.3 四轮车与回放轨迹
 
 **图 3　Gazebo 重载场景。** 白色前灯标识车头，橙白色标志柱用作固定参照物。仿真时间正在推进。
 
-![Gazebo Classic 中的橙色四轮车和标志柱](../images/03_gazebo.png)
+![Gazebo Classic 中的橙色四轮车和标志柱](./imgs/03_gazebo.png)
 
 **图 4　已回放 9.35 s。** 车体从左下方沿 +X 直行，第一次左转后向图中左上方行驶。橙色箭头保留各采样位姿的朝向。
 
-![RViz 中途回放，左侧可见话题和 Keep 设置](../images/04_replay_mid.png)
+![RViz 中途回放，左侧可见话题和 Keep 设置](./imgs/04_replay_mid.png)
 
 **图 5　完整回放 19.04 s。** 车体右转后继续向前，在轨迹右端停车，再沿原路后退。最终 `base_link` 位于最右侧箭头的左边。
 
-![关闭 Gazebo 后，RViz 中的完整运动轨迹和停车位置](../images/05_replay.png)
+![关闭 Gazebo 后，RViz 中的完整运动轨迹和停车位置](./imgs/05_replay.png)
 
-[rosbag info 原始输出](../logs/bag_info.txt) 显示起止时间为 41.92 s 和 60.96 s。下表以录包开始为零点，取指令切换时刻附近的里程计读数。位置按米记录，偏航按弧度记录。
+[rosbag info 原始输出](./logs/bag_info.txt) 显示起止时间为 41.92 s 和 60.96 s。下表以录包开始为零点，取指令切换时刻附近的里程计读数。位置按米记录，偏航按弧度记录。
 
 | 相对时间 / s | 动作 | x | y | 偏航 |
 | ---: | --- | ---: | ---: | ---: |
@@ -236,21 +240,17 @@ rostopic info /odom
 | 15.721 | 第一次停车后开始倒车 | 3.538 | 3.194 | −0.122 |
 | 19.040 | 倒车后停稳 | 2.806 | 3.284 | −0.121 |
 
-逐条读取 [week3.bag](../bags/week3.bag)，按消息头时间戳配对，953 帧 `/odom` 全部找到同一时刻的 `/tf`，平面位置差最大值为 0 m。两者来自同一插件，这项检查只能说明两种输出一致。累加相邻里程计位置间的平面距离得到约 **8.07 m**，末帧纵向速度约为 0.000008 m/s。
+逐条读取 [week3.bag](./bags/week3.bag)，按消息头时间戳配对，953 帧 `/odom` 全部找到同一时刻的 `/tf`，平面位置差最大值为 0 m。两者来自同一插件，这项检查只能说明两种输出一致。累加相邻里程计位置间的平面距离得到约 **8.07 m**，末帧纵向速度约为 0.000008 m/s。
 
-### 3.4 遇到的问题与处理
-
-- **工具缺失。** 初始工作空间找不到 `tf2_tools` 和 `teleop_twist_keyboard`。用现有 APT 源下载 `ros-noetic-tf2-tools` 和 `ros-noetic-teleop-twist-keyboard`，核对 SHA-256 后解包到用户目录。加载本地路径后，`rospack find` 可以定位两者。
-- **时间显示不同。** UTM 恢复后，Ubuntu 桌面显示 12 月 10 日。任务 2 和任务 3使用虚拟机系统时间，截图保留该日期。Gazebo 从仿真零点计时，所以 `rosbag info` 将几十秒的时间解释成 1970 年初的时间。分析运动时使用相对秒数。
-- **仿真退出异常。** 录包写完并通过 `rosbag info` 检查后，关闭 Gazebo 时 `gzserver` 报异常，Master 仍留有已退出节点的登记。用 `ps` 确认服务端和客户端已结束，再在本次独立 Master 上运行 `rosnode cleanup`。启动回放前只剩 `/rosout` 和 RViz，`/odom` 无发布者。两次回放均运行至 `Done.`，未查明退出异常的根因。
-
-## 4. 实验小结
+## 4. 感悟心得
 
 相机向车头前移 0.20 m，车体朝向改变后，它在 odom 中的 X 坐标反而小于车体。把安装偏移先旋转、再平移，就能解释这一读数。后续检查相机数据时，应先核对图像使用的是安装系还是光学系，再按消息时间查询 TF。
 
 这次倒车也说明了轨迹箭头的含义。倒车前后偏航仅变化约 0.001 rad，车体的 X 坐标却减小了约 0.73 m。箭头显示车头朝向，结合负的纵向速度和位置变化，才能判断行驶方向。
 
-## 5. 参考资料
+下周做建图时，我会先对齐里程计、TF 和传感器消息的时间戳，再检查同一位置在不同视角下能否对齐。Gazebo 退出异常仍需排查，计划分别在空场景和加载车模后记录退出日志，缩小问题范围。
+
+### 参考资料
 
 - [Catkin Noetic 服务类型生成](https://github.com/ros/catkin/blob/noetic-devel/doc/howto/format2/building_msgs.rst)
 - [REP 103 坐标轴和光学系约定](https://github.com/ros-infrastructure/rep/blob/master/rep-0103.rst)
